@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tapewave – แปลงลิงก์ YouTube เป็น MP3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F4; --surface:#FFFFFF; --ink:#151821; --muted:#5B6275; --line:#D9DDE6;
+  --accent:#2A52FF; --accent-ink:#FFFFFF; --warn:#C2410C; --ok:#0F7B4B; --bar:#C9D0E4;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1017; --surface:#171A24; --ink:#EDEFF6; --muted:#98A0B8; --line:#2A2F3F;
+    --accent:#6F8BFF; --accent-ink:#0E1017; --warn:#FB923C; --ok:#4ADE80; --bar:#2A3046; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1017; --surface:#171A24; --ink:#EDEFF6; --muted:#98A0B8; --line:#2A2F3F;
+  --accent:#6F8BFF; --accent-ink:#0E1017; --warn:#FB923C; --ok:#4ADE80; --bar:#2A3046; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Prompt",system-ui,"Noto Sans Thai",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{font-weight:700;font-size:1.25rem;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo i{display:inline-flex;align-items:flex-end;gap:2px;height:20px}
+.logo i b{width:4px;background:var(--accent);border-radius:2px;display:block}
+.theme{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:.875rem;cursor:pointer}
+h1{font-size:clamp(2.1rem,6.4vw,4rem);line-height:1.2;letter-spacing:-.02em;margin:36px 0 12px;font-weight:700;max-width:14ch}
+.lead{color:var(--muted);max-width:52ch;margin:0 0 28px;font-size:1.05rem}
+.wave{display:flex;align-items:center;gap:3px;height:84px;margin:0 0 -1px;overflow:hidden}
+.wave span{flex:1;min-width:2px;background:var(--bar);border-radius:3px;transition:height .25s ease,background .25s}
+.wave span.on{background:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.field{flex:1 1 280px;position:relative}
+input[type=url]{width:100%;font:inherit;font-size:1rem;padding:15px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=url]:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+select{font:inherit;padding:15px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:15px 26px;background:var(--accent);color:var(--accent-ink);cursor:pointer;min-width:150px}
+.btn:disabled{opacity:.55;cursor:progress}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);min-width:0;padding:10px 18px}
+.msg{min-height:1.6em;margin:12px 2px 0;font-size:.95rem}
+.msg.err{color:var(--warn)} .msg.ok{color:var(--ok)}
+.prog{height:6px;background:var(--bg);border-radius:6px;margin-top:14px;overflow:hidden;display:none}
+.prog div{height:100%;width:0;background:var(--accent);transition:width .3s}
+.result{display:none;margin-top:16px;padding:16px;border:1px dashed var(--line);border-radius:12px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.result strong{display:block;word-break:break-word}
+.result small{color:var(--muted)}
+section{margin:56px 0}
+h2{font-size:1.5rem;margin:0 0 16px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid .card h3{margin:0 0 6px;font-size:1.05rem}
+.grid .card p{margin:0;color:var(--muted);font-size:.95rem}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.hist li span:last-child{color:var(--muted);white-space:nowrap}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:500}
+details p{color:var(--muted);margin:8px 0 0}
+.legal{font-size:.875rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:14px;max-width:70ch}
+footer{padding:28px 0 40px;color:var(--muted);font-size:.875rem;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#top"><i aria-hidden="true"><b style="height:8px"></b><b style="height:20px"></b><b style="height:13px"></b><b style="height:17px"></b></i>Tapewave</a>
+    <button class="theme" id="theme" type="button">โหมดมืด/สว่าง</button>
+  </header>
+
+  <main id="top">
+    <h1>วางลิงก์ แล้วได้ไฟล์เสียง MP3</h1>
+    <p class="lead">แปลงเสียงจากวิดีโอ YouTube ที่คุณเป็นเจ้าของหรือมีสิทธิ์ใช้งาน เลือกคุณภาพได้ตั้งแต่ 128 ถึง 320 kbps</p>
+
+    <div class="wave" id="wave" aria-hidden="true"></div>
+    <div class="card">
+      <div class="row">
+        <div class="field"><input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..." aria-label="ลิงก์ YouTube"></div>
+        <select id="bitrate" aria-label="คุณภาพเสียง">
+          <option value="128">128 kbps</option>
+          <option value="192" selected>192 kbps</option>
+          <option value="256">256 kbps</option>
+          <option value="320">320 kbps</option>
+        </select>
+        <button class="btn" id="go" type="button">แปลงเป็น MP3</button>
+      </div>
+      <div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <div class="result" id="result">
+        <div><strong id="rtitle"></strong><small id="rmeta"></small></div>
+        <a class="btn" id="rdl" href="#" download>ดาวน์โหลด MP3</a>
+      </div>
+    </div>
+
+    <section>
+      <h2>ทำไมต้องใช้ Tapewave</h2>
+      <div class="grid">
+        <div class="card"><h3>ไม่ต้องสมัครสมาชิก</h3><p>วางลิงก์แล้วแปลงได้ทันที ไม่มีหน้าลงทะเบียนคั่นกลาง</p></div>
+        <div class="card"><h3>เลือกบิตเรตได้</h3><p>128 kbps สำหรับพอดแคสต์ หรือ 320 kbps สำหรับเพลงที่ต้องการคุณภาพสูง</p></div>
+        <div class="card"><h3>ประวัติในเครื่องคุณ</h3><p>รายการล่าสุดเก็บไว้ในเบราว์เซอร์นี้เท่านั้น ลบได้ทุกเมื่อ</p></div>
+      </div>
+    </section>
+
+    <section id="history-sec">
+      <h2>แปลงล่าสุด</h2>
+      <div class="card">
+        <ul class="hist" id="hist"></ul>
+        <p class="msg" id="histEmpty">ยังไม่มีรายการ วางลิงก์ด้านบนเพื่อเริ่มต้น</p>
+        <button class="btn ghost" id="clear" type="button">ล้างประวัติ</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>คำถามที่พบบ่อย</h2>
+      <details><summary>รองรับลิงก์รูปแบบไหน</summary><p>youtube.com/watch, youtu.be, youtube.com/shorts และ youtube.com/embed</p></details>
+      <details><summary>ไฟล์ยาวได้สูงสุดเท่าไร</summary><p>ขึ้นกับการตั้งค่าของ backend ที่เชื่อมต่อ ค่าเริ่มต้นแนะนำที่ 2 ชั่วโมงต่อไฟล์</p></details>
+      <details><summary>ใช้งานบนมือถือได้ไหม</summary><p>ได้ หน้าเว็บปรับขนาดอัตโนมัติ และดาวน์โหลดไฟล์ผ่านเบราว์เซอร์ได้ตามปกติ</p></details>
+    </section>
+
+    <section>
+      <p class="legal">โปรดแปลงเฉพาะเนื้อหาที่คุณเป็นเจ้าของ ได้รับอนุญาต หรือเผยแพร่ภายใต้สัญญาอนุญาตที่เปิดให้ทำได้ (เช่น Creative Commons) การดาวน์โหลดเนื้อหาอื่นอาจขัดต่อข้อกำหนดของ YouTube และกฎหมายลิขสิทธิ์</p>
+    </section>
+  </main>
+  <footer>© 2026 Tapewave · เว็บไซต์นี้ไม่มีส่วนเกี่ยวข้องกับ YouTube หรือ Google</footer>
+</div>
+
+<script>
+// เว้นว่างไว้ = เรียก backend บนโดเมนเดียวกับหน้าเว็บ (ใช้กับ server.py ได้เลย)
+// Contract: POST {API_BASE}/convert  body: {url, bitrate}
+// ตอบกลับ: {title, duration, downloadUrl}
+const API_BASE = "";
+
+const $ = id => document.getElementById(id);
+const url = $("url"), go = $("go"), msg = $("msg"), prog = $("prog"), bar = prog.firstElementChild;
+const result = $("result"), wave = $("wave");
+
+/* waveform */
+const N = 64, bars = [];
+for (let i = 0; i < N; i++) { const s = document.createElement("span"); wave.appendChild(s); bars.push(s); }
+const rest = i => 14 + 30 * Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.11));
+bars.forEach((b, i) => b.style.height = rest(i) + "px");
+let anim = null;
+function startWave() {
+  let t = 0; bars.forEach(b => b.classList.add("on"));
+  anim = setInterval(() => { t += 0.35; bars.forEach((b, i) => b.style.height = (12 + 66 * Math.abs(Math.sin(t + i * 0.45) * Math.cos(t * 0.6 + i * 0.13))) + "px"); }, 90);
+}
+function stopWave() { clearInterval(anim); bars.forEach((b, i) => { b.classList.remove("on"); b.style.height = rest(i) + "px"; }); }
+
+/* helpers */
+function parseId(v) {
+  try {
+    const u = new URL(v.trim()); const h = u.hostname.replace(/^www\.|^m\./, "");
+    if (h === "youtu.be") return u.pathname.slice(1).split("/")[0] || null;
+    if (h === "youtube.com" || h === "music.youtube.com") {
+      if (u.pathname === "/watch") return u.searchParams.get("v");
+      const m = u.pathname.match(/^\/(shorts|embed|live)\/([\w-]{6,})/); if (m) return m[2];
+    }
+  } catch (e) {}
+  return null;
+}
+function say(t, c) { msg.textContent = t; msg.className = "msg " + (c || ""); }
+function setProg(p) { prog.style.display = p == null ? "none" : "block"; if (p != null) { bar.style.width = p + "%"; prog.setAttribute("aria-valuenow", p); } }
+
+/* history */
+const KEY = "tapewave-history";
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+function save(a) { try { localStorage.setItem(KEY, JSON.stringify(a.slice(0, 8))); } catch (e) {} }
+function render() {
+  const a = load(), ul = $("hist"); ul.innerHTML = "";
+  a.forEach(x => { const li = document.createElement("li"); const l = document.createElement("span"), r = document.createElement("span"); l.textContent = x.title; r.textContent = x.bitrate + " kbps"; li.append(l, r); ul.appendChild(li); });
+  $("histEmpty").style.display = a.length ? "none" : "block";
+  $("clear").style.display = a.length ? "inline-block" : "none";
+}
+$("clear").onclick = () => { save([]); render(); };
+
+/* convert */
+async function convert() {
+  result.style.display = "none";
+  const id = parseId(url.value);
+  if (!id) { say("ลิงก์ไม่ถูกต้อง ลองคัดลอกลิงก์จากแถบที่อยู่ของวิดีโอ YouTube อีกครั้ง", "err"); url.focus(); return; }
+  go.disabled = true; go.textContent = "กำลังแปลง..."; say("กำลังเตรียมไฟล์เสียง"); setProg(8); startWave();
+  let p = 8; const tick = setInterval(() => { p = Math.min(p + Math.random() * 6, 90); setProg(Math.round(p)); }, 600);
+  try {
+    const br = $("bitrate").value;
+    const r = await fetch(API_BASE.replace(/\/$/, "") + "/convert", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: url.value.trim(), bitrate: +br }) });
+    if (!r.ok) { let m = "เซิร์ฟเวอร์ตอบกลับสถานะ " + r.status; try { m = (await r.json()).detail || m; } catch (_) {} throw new Error(m); }
+    const d = await r.json(); if (!d.downloadUrl) throw new Error("ไม่พบลิงก์ดาวน์โหลดในคำตอบ");
+    setProg(100);
+    $("rtitle").textContent = d.title || "ไฟล์เสียง"; $("rmeta").textContent = (d.duration ? d.duration + " · " : "") + br + " kbps · MP3";
+    $("rdl").href = d.downloadUrl; result.style.display = "flex"; say("แปลงเสร็จแล้ว", "ok");
+    const a = load(); a.unshift({ title: d.title || id, bitrate: br }); save(a); render();
+  } catch (e) {
+    setProg(null); say("แปลงไม่สำเร็จ: " + (e instanceof TypeError ? "ติดต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบว่ารัน server.py อยู่" : e.message), "err");
+  } finally {
+    clearInterval(tick); stopWave(); go.disabled = false; go.textContent = "แปลงเป็น MP3";
+    setTimeout(() => { if (result.style.display === "flex") setProg(null); }, 800);
+  }
+}
+go.onclick = convert;
+url.addEventListener("keydown", e => { if (e.key === "Enter") convert(); });
+
+/* theme */
+$("theme").onclick = () => {
+  const r = document.documentElement, dark = getComputedStyle(r).colorScheme === "dark";
+  r.setAttribute("data-theme", dark ? "light" : "dark");
+};
+render();
+</script>
+</body>
+</html>
